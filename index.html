@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Artist Pipeline</title>
+</head>
+<body>
+
+<h2>Login</h2>
+<input id="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="signUp()">Sign Up</button>
+<button onclick="signIn()">Sign In</button>
+
+<hr>
+
+<h2>Generate Artists</h2>
+<input id="amount" placeholder="Anzahl">
+<input id="genre" placeholder="Genre">
+<button onclick="generate()">Generate</button>
+
+<div id="results"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<script>
+const supabaseClient = supabase.createClient(
+  "https://yfwqqbnpkztworrdnuct.supabase.co",
+  "sb_publishable_0qwI-8a5ZqUm8Diuf5_Oag_dugLsT4x"
+);
+
+async function signUp(){
+  const email = email.value;
+  const password = password.value;
+  await supabaseClient.auth.signUp({ email, password });
+}
+
+async function signIn(){
+  const email = email.value;
+  const password = password.value;
+  await supabaseClient.auth.signInWithPassword({ email, password });
+}
+
+async function generate(){
+  const { data } = await supabaseClient.auth.getUser();
+  const user = data.user;
+
+  const amount = document.getElementById("amount").value;
+  const genre = document.getElementById("genre").value;
+
+  const res = await fetch("/generate", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      amount:Number(amount),
+      genre,
+      user_id:user.id
+    })
+  });
+
+  const artists = await res.json();
+  document.getElementById("results").innerText = JSON.stringify(artists,null,2);
+}
+</script>
+
+</body>
+</html>
